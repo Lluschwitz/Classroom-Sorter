@@ -153,11 +153,15 @@ with col_left:
     st.header("2. Rules")
 
     # -- Add Constraint Form --
+    
+    # 1. MOVE THIS OUTSIDE THE FORM
+    # This triggers a rerun immediately when changed, updating the inputs below.
+    c_type = st.selectbox("Rule Type", ["Separate", "Together", "Assign to Room"])
+
+    # 2. Start the form for the remaining inputs
     with st.form("add_constraint_form", clear_on_submit=True):
-        c_type = st.selectbox("Rule Type", ["Separate", "Together", "Assign to Room"])
         
-        # Dynamic inputs usually require reruns in Streamlit, 
-        # but for simplicity we show all relevant inputs.
+        # Dynamic inputs based on the selection above
         col_c1, col_c2 = st.columns(2)
         with col_c1:
             student_a = st.selectbox("Student A", options=[""] + student_list)
@@ -187,16 +191,41 @@ with col_left:
 
     # -- List Constraints --
     if st.session_state.constraints:
-        st.write("### Active Rules")
+        st.write("### Active Rules (in order of priority)")
+        
+        # We iterate through the list to display them
         for i, c in enumerate(st.session_state.constraints):
-            col_txt, col_del = st.columns([4, 1])
+            # Create columns: Text, Up, Down, Delete
+            col_txt, col_up, col_down, col_del = st.columns([3, 0.5, 0.5, 0.5])
+            
             with col_txt:
+                # Display the rule description
                 if c["type"] == "Separate":
-                    st.write(f"↔️ **Separate**: {c['args'][0]} & {c['args'][1]}")
+                    st.write(f"**{i+1}.** ↔️ Separate: {c['args'][0]} & {c['args'][1]}")
                 elif c["type"] == "Together":
-                    st.write(f"🔗 **Together**: {c['args'][0]} & {c['args'][1]}")
+                    st.write(f"**{i+1}.** 🔗 Together: {c['args'][0]} & {c['args'][1]}")
                 elif c["type"] == "Assign to Room":
-                    st.write(f"📌 **Assign**: {c['args'][0]} → Room {c['args'][1]}")
+                    st.write(f"**{i+1}.** 📌 Assign: {c['args'][0]} → Room {c['args'][1]}")
+
+            # MOVE UP BUTTON
+            with col_up:
+                # Disable 'Up' if it's already at the top (index 0)
+                if st.button("⬆️", key=f"up_{i}", disabled=(i == 0)):
+                    # Swap current item with the one above it
+                    st.session_state.constraints[i], st.session_state.constraints[i-1] = \
+                    st.session_state.constraints[i-1], st.session_state.constraints[i]
+                    st.rerun()
+
+            # MOVE DOWN BUTTON
+            with col_down:
+                # Disable 'Down' if it's already at the bottom
+                if st.button("⬇️", key=f"down_{i}", disabled=(i == len(st.session_state.constraints) - 1)):
+                    # Swap current item with the one below it
+                    st.session_state.constraints[i], st.session_state.constraints[i+1] = \
+                    st.session_state.constraints[i+1], st.session_state.constraints[i]
+                    st.rerun()
+
+            # DELETE BUTTON
             with col_del:
                 if st.button("🗑️", key=f"del_{i}"):
                     st.session_state.constraints.pop(i)
@@ -227,10 +256,8 @@ with col_right:
             diff = result["final_diff"]
             
             # KPI Metrics
-            kpi1, kpi2 = st.columns(2)
-            kpi1.metric("Rules Satisfied", f"{met_count}/{total_rules}")
-            kpi2.metric("Size Difference (Max - Min)", diff, delta_color="inverse")
-            
+            st.metric("Rules Satisfied", f"{met_count}/{total_rules}")      
+
             # Constraint Breakdown
             if total_rules > 0:
                 with st.expander("Rule Satisfaction Details"):
