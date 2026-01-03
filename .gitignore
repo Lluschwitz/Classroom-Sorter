@@ -1,0 +1,43 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+env/
+.env
+.venv/
+
+# Streamlit specific
+# Keeps your secrets (passwords/API keys) safe if you ever add them
+.streamlit/secrets.toml
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Mac OS junk files (Important since you have Mac users)
+.DS_Store
+
+# Windows junk files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE settings (VS Code, PyCharm, etc.)
+.vscode/
+.idea/
